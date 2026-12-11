@@ -88,7 +88,8 @@ export function Cart({ cart, change, reserve, close }: { cart: CartLine[]; chang
 }
 
 interface RequestSummary { name: string; contact: string; items: CartLine[] }
-const endpoint = import.meta.env.VITE_RESERVATION_ENDPOINT?.trim()
+const cloudflareEndpoint = '/api/order'
+const endpoint = import.meta.env.VITE_RESERVATION_ENDPOINT?.trim() || (import.meta.env.PROD ? cloudflareEndpoint : '')
 
 export function Reserve({ cart }: { cart: CartLine[] }) {
   const [summary, setSummary] = useState<RequestSummary | null>(null)
@@ -119,6 +120,7 @@ export function Reserve({ cart }: { cart: CartLine[] }) {
         signal: AbortSignal.timeout(15000),
       })
       if (!response.ok) throw new Error('Reservation request failed')
+      if (endpoint === cloudflareEndpoint && (await response.json()).ok !== true) throw new Error('Order was not delivered')
       setSummary(request)
       setStatus('idle')
     } catch { setStatus('failed') }
@@ -169,7 +171,7 @@ export function Reserve({ cart }: { cart: CartLine[] }) {
       </>}
       <label>Имя<input name="name" autoComplete="name" required maxLength={100} /></label>
       <label>Email или Telegram<input name="contact" autoComplete="off" required maxLength={150} /></label>
-      {status === 'failed' && <p role="alert">Проверьте поля и повторите попытку. Если запрос уже заполнен, попробуйте ещё раз через минуту.</p>}
+      {status === 'failed' && <p role="alert">Не удалось отправить заявку. Проверьте поля или попробуйте ещё раз чуть позже.</p>}
       <button className="solid full" disabled={status === 'pending'}>{status === 'pending' ? 'ОТПРАВЛЯЕМ…' : endpoint ? 'ОТПРАВИТЬ ЗАПРОС' : 'ПОДГОТОВИТЬ ЗАПРОС'} <ArrowUpRight size={17} /></button>
     </form>}
   </div>

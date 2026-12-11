@@ -4,5 +4,5 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { fs: { deny: ['**/lead-parser/**', '**/work/**', '**/outputs/**', '**/.env*', '**/.git/**', '**/*.{crt,pem}'] } },
+  server: { fs: { deny: ['**/functions/**', '**/lead-parser/**', '**/work/**', '**/outputs/**', '**/.env*', '**/.dev.vars*', '**/.git/**', '**/*.{crt,pem}'] } },
 })
