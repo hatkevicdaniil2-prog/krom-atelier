@@ -1,0 +1,12 @@
+node_modules/
+dist/
+work/
+outputs/
+.env
+.env.*
+!.env.example
+lead-parser/.venv/
+lead-parser/__pycache__/
+lead-parser/*.csv
+lead-parser/*.session*
+lead-parser/*.sqlite*
